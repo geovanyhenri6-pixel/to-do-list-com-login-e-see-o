@@ -1,0 +1,5 @@
+.vscode/
+banco.db
+__pycache__/
+*.pyc
+venv/
