@@ -111,8 +111,8 @@ def lista():
         if nova_tarefa and nova_tarefa.strip() != "":
             cursor.execute("""INSERT INTO tarefas(id_user, tarefa) VALUES (?, ?)""",
                            (user_id, nova_tarefa.strip(),))
-
-    cursor.execute("""SELECT tarefa FROM tarefas WHERE id_user = ?""",
+            conexao.commit()
+    cursor.execute("""SELECT * FROM tarefas WHERE id_user = ?""",
                    (user_id,))
     
     todas_tarefas = cursor.fetchall()
@@ -120,6 +120,22 @@ def lista():
     conexao.commit()
     conexao.close()
     return render_template('lista.html', tarefas=todas_tarefas)
+
+#------------------------- Deletar tarefa ------------------------
+
+@app.route('/deletar/', methods=['GET', 'POST'])
+def deletar(id_tarefa):
+    if session.get("user_id") is None:
+        return redirect(url_for('login'))
+    
+    conexao = sqlite3.connect('banco.db')
+    cursor = conexao.cursor()
+
+    cursor.execute("""DELETE FROM tarefas WHERE id = ? AND user_id = ?""",
+                   (id_tarefa, session['user_id']))
+    conexao.commit
+    conexao.close()
+    return redirect(url_for('lista'))
 
 @app.route("/logout")
 def logout():
